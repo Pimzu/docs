@@ -1,0 +1,32 @@
+---
+title: "🤖 Write Code with Claude"
+description: "Use the SKILL.md that ships with PedSense to get working code from Claude."
+---
+
+PedSense ships with a `SKILL.md` file in the resource folder:
+
+```text
+resources/[Pimzu]/pedsense/SKILL.md
+```
+
+It's a developer guide written for AI assistants. It lists every export, argument, return value and event, with examples. Give it to Claude and it can write PedSense code for you.
+
+## Claude Code
+
+Claude Code picks up skills from a `.claude/skills` folder. Copy the file into your project:
+
+```text
+.claude/skills/pedsense/SKILL.md
+```
+
+Then ask normally, for example: _"Spawn a shop keeper with the Shop Keeper outfit at the Legion Square 24/7 and give it a Talk target option."_
+
+## Claude.ai
+
+Upload `SKILL.md` as a skill in **Settings → Capabilities → Skills**, or attach the file to a chat or Project.
+
+## Tips for good results
+
+1. Say whether the code is **client** or **server**.
+2. Use your real outfit, face, route and voice names from the menu.
+3. Ask Claude to check return values. PedSense returns errors instead of throwing.

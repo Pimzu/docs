@@ -1,0 +1,44 @@
+---
+title: "📡 Events"
+description: "Events PedSense fires into your resources, and events you can trigger."
+---
+
+Target options and route steps fire **your** events with a single data table.
+
+| Where | Side | Payload |
+| --- | --- | --- |
+| Stationary target option | client | `{ Ped, PlayerId, Stationary, Option, Name, Side, Arguments }` |
+| Stationary target option | server | `{ Source, Arguments, StationaryName, OptionIndex, EventName, Side }` |
+| Route **Event** step | client | `{ Ped, Type = "Event", Name, Side, Arguments, Route, Step }` |
+| Route **Event** step | server | A normal net event from the client that owns the ped |
+
+Server target events check that the player is close to the NPC and have a 0.5 second cooldown.
+
+<Warning>
+  Server events from route steps come from a client. Validate them like any other client input.
+</Warning>
+
+## Example
+
+```lua
+-- server
+AddEventHandler("bank:talkGuard", function(data)
+    local src = data.Source
+    print(("%s talked to %s"):format(GetPlayerName(src), data.StationaryName))
+end)
+```
+
+```lua
+-- client
+AddEventHandler("myres:client:arrived", function(data)
+    print("ped arrived at step", data.Step, "of", data.Route)
+end)
+```
+
+## Events you can trigger
+
+| Event | Side | Use |
+| --- | --- | --- |
+| `pedsense:client:playVoice` | client | `TriggerClientEvent(name, src, stationaryId, options)` |
+| `pedsense:client:stopVoice` | client | `TriggerClientEvent(name, src, stationaryId)` |
+| `pedsense:server:playVoice` | server | `TriggerEvent(name, stationaryId, options)`. Trusted. |

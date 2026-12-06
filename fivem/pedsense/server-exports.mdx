@@ -1,0 +1,125 @@
+---
+title: "Server Exports"
+description: "Manage stationary NPCs, outfits, faces, routes and voices from the server."
+---
+
+Use these exports from a **server-side** Lua file. Server exports are trusted, so they skip the admin checks that client writes go through.
+
+## Admin
+
+### Is Admin
+
+```lua
+local allowed = exports["pedsense"]:IsAdmin(source)
+```
+
+`true` if the player has the `pedsense.admin` ACE, the `command` ACE, the bridge override, or one of the menu permissions from [Settings](/fivem/pedsense/untitled-page) (plus `admin` and `god`).
+
+## Stationary NPCs
+
+### Get Stationary
+
+```lua
+local all = exports["pedsense"]:GetStationary()                  -- { [id] = record }
+local record, id = exports["pedsense"]:GetStationary("Bank guard") -- by id or name
+```
+
+Stationary ids look like `"stationary_12"`. Coordinates are stored as the string `"vector4(x,y,z,w)"`.
+
+### Get Stationary Runtime
+
+```lua
+local runtime = exports["pedsense"]:GetStationaryRuntime("stationary_12")
+```
+
+The record as clients receive it, with outfit and face data resolved.
+
+### Save Stationary
+
+Creates an NPC, or replaces the one with that id. It's saved to the database and synced to every player.
+
+```lua
+local result = exports["pedsense"]:SaveStationary({
+    Name = "Bank guard",
+    Coords = vector4(150.2, -1040.1, 29.37, 340.0),
+    Gender = "male",
+    Outfit = "Security",
+    Emote = { Dict = "amb@world_human_cop_idles@male@idle_b", Anim = "idle_e" },
+    TargetOptions = {
+        { Label = "Talk", Icon = "fas fa-comment", Distance = 2.0,
+          Event = { Side = "server", Name = "bank:talkGuard", Arguments = { branch = "legion" } } },
+    },
+}, id) -- id is optional
+
+if result.ok then print("saved as", result.key) else print(result.error, result.field) end
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `Name` | yes | Unique, 60 characters max |
+| `Coords` | yes | vector4 |
+| `Gender` |  | `"male"` / `"female"` (default male) |
+| `Model` |  | Custom model. When set, Face and Outfit are ignored. |
+| `Face` |  | Saved face name or key. Empty means random. |
+| `Outfit` |  | Saved outfit name or key. Must exist, can't be random. |
+| `ClothingTag` |  | Limits the Face and Outfit lookup to one tag |
+| `Tag`, `Img`, `By` |  | Library info. `By` defaults to the calling resource. |
+| `Text` |  | `{ Message, Color = "#FFFFFF", Font = 0, Size = 0.4, Top = 1.0 }` |
+| `Emote` |  | `{ Dict, Anim }` |
+| `Blip` |  | `{ Title, Sprite, Color, Scale }` |
+| `TargetOptions` |  | Up to 20: `{ Label, Icon?, Distance (0.5-10), Event = { Side = "client"/"server"/"both", Name, Arguments }, Function = { Enabled = true, Name } }` |
+| `Voice` |  | `{ Gender, Name, Mode = "random"/"sequential"/"specific", Clip?, Volume, Range, RefDistance, MaxDistance, Cooldown, Trigger = "interaction"/"proximity"/"random"/"event"/"route"/"manual", Loop }` |
+
+**Returns:** `{ ok = true, key }` or `{ ok = false, error, field }`.
+
+### Delete Stationary
+
+```lua
+local result = exports["pedsense"]:DeleteStationary("stationary_12")
+```
+
+NPCs tagged `System` can't be deleted.
+
+## Outfits and faces
+
+| Export | Returns |
+| --- | --- |
+| `GetOutfits(gender?)` | `{ Key, Name, Tag, Img, By, Outfit, Update }` records for that gender, or `{ male = {...}, female = {...} }` |
+| `GetFaces(gender?)` | The same, with `Face` data |
+| `FindOutfit(gender, keyOrName)` | One record or `nil` |
+| `FindFace(gender, keyOrName)` | One record or `nil` |
+| `getoutfit(lookup)` / `getface(lookup)` | Every matching record, or `false`. A name or tag can match several. |
+
+```lua
+local outfit = exports["pedsense"]:FindOutfit("male", "Security")
+if outfit then print(outfit.Name, outfit.Tag) end
+```
+
+## Routes
+
+```lua
+local routes = exports["pedsense"]:GetRoutes()
+local route, key = exports["pedsense"]:GetRoute("Walk To Store")
+```
+
+Routes **run on the client**. Trigger a client event and call [`Route`](/fivem/pedsense/route-exports#route) there.
+
+## Voices
+
+| Export | Notes |
+| --- | --- |
+| `GetVoices()` | `{ male = { [id] = { files, fileLabels, ... } }, female = {...} }` |
+| `Speak(pedOrNetId, voiceId, label, volume?, maxDistance?)` | Plays a line on a **networked** ped for everyone nearby. Returns `soundId` or `false, err`. |
+| `PlayPedVoice(stationaryId, options)` | Plays a stationary NPC's own voice for everyone nearby. Trusted, so trigger and cooldown checks are skipped. Add `overlap = true` to talk over a line already playing. |
+| `StopPedVoice(stationaryId)` |  |
+| `IsPedVoicePlaying(stationaryId)` |  |
+
+```lua
+TriggerEvent("pedsense:server:playVoice", "stationary_12", { clip = "License" })
+```
+
+## Settings
+
+```lua
+local settings = exports["pedsense"]:GetSettings() -- commands, random, ui, ...
+```

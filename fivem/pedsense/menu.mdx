@@ -1,0 +1,53 @@
+---
+title: "🧭 Using the Menu"
+description: "A tour of every tab in the PedSense editor."
+---
+
+Open the menu with `/pedsense` (or the command and key you set in [Settings](/fivem/pedsense/untitled-page)). The menu is a tall panel on the left of the screen. Switch pages with the tab bar at the bottom: **Stationary**, **Routes**, **Outfits**, **Faces**, **Editor**, **Voices** and **Settings**.
+
+## Working with lists
+
+Every list page works the same way.
+
+- **Search and add.** The search bar and tag filter sit at the top. The **Add** button is at the right end of that row.
+- **Long-press to select.** Press and hold a row to start selecting. Tap more rows to add them, then use the actions that appear (for example delete). There is no separate Select button.
+- **Edit.** Tap a row, or its pencil icon, to open its details.
+
+## 📍 Stationary
+
+Saved NPCs that stand in the world. Each one has:
+
+- A name, position and heading
+- A gender with a saved **Face** and **Outfit**, or a custom ped model
+- An optional emote, 3D text, map blip and up to 20 target options
+- An optional voice, with a trigger (interaction, proximity, random, event, route or manual)
+
+Target options can fire a client or server event, or call a registered function. See [Events](/fivem/pedsense/events).
+
+## 🛣️ Routes
+
+Routes are step lists an NPC walks through: coordinates, waits, emotes, weapons, talk lines, events, functions and return.
+
+When **Ped** is set to **Human**, an **Appearance** section appears, the same as on Stationary NPCs. Pick a **Gender**, **Face** and **Outfit**. The route then spawns a freemode ped with that look. Leave Face empty for a random face. Older routes with no gender keep using the route test model from Settings.
+
+## 👕 Outfits and 🙂 Faces
+
+Outfits and Faces each have their own tab.
+
+- **Click a row to wear it.** Your character puts it on right away so you can preview it. Your own look comes back when you close the menu.
+- **Pencil** opens the record's details (name, tag, image).
+- Images can be pasted straight from the clipboard while the details are open.
+
+Outfit and face names are what you use in exports, for example `Outfit = "Security"` or `Face = "(Elders) Grey beard"`.
+
+## ✂️ Editor
+
+The **Editor** tab opens the outfit editor on your own character. Pick **Male** or **Female** at the top, change clothing and face values, and save the result as an outfit or face. Use **Back** in the top-left to return to the menu.
+
+## 🔊 Voices
+
+Your voice packs, sorted by gender. Each clip can have a label, which you use with the `Speak` export. See [Add Voices](/fivem/pedsense/voices).
+
+## ⚙️ Settings
+
+General options, command and keybind, permissions, random appearance and About. The **Save** button is pinned to the bottom of the page. See [Settings](/fivem/pedsense/untitled-page).

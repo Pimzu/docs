@@ -1,40 +1,54 @@
 ---
 title: "Face Exports"
+description: "Fetch and apply saved faces. Client side."
 ---
 
-### Get Face
+Faces work the same way as [outfits](/untitled-page-5), on freemode peds only. The lookup takes `Key`, `Name`, `Tag`, `Gender`, `Ped`, or a `Face` shortcut (a key, a name, `"(Tag) Name"` or `{ Key, Name, Tag }`).
 
-Gets a saved face from the Pedsense face library.
+Faces also accept `"random"`.
 
-**By Name:**
+## Get Face
 
-```text
-local face = exports["pedsense"]:getface({
-	Gender = "female",
-	Tag = "Workers",
-	Name = "Employee"
+Fetches a saved face from the server. Doesn't apply it.
 
+```lua
+local face, name, tag, key = exports["pedsense"]:getface({
+    Gender = "male",
+    Name = "Grey beard",
+    Tag = "Elders",
 })
 ```
 
-**Returns:**
+**Returns:** `face` (face data), `name`, `tag`, `key`.
 
-- `face` — Saved face data.<br />
-- `name` — Saved face name.<br />
-- `tag` — Face tag.<br />
-- `key` — Face key.<br />
+## Wear Face
 
----
+Applies the face to `Ped`, or to the player.
 
-### Wear Face
+```lua
+local ok = exports["pedsense"]:wearface({ Ped = ped, Face = "random", Gender = "female" })
+```
 
-Sets a Pedsense face on a ped.
+**Returns:** `true` when the face was applied.
 
-```text
-local ped, gender = exports["pedsense"]:wearface({
-	Ped = ped,
-	Gender = "female",
-	Face = "Employee",
-	Tag = "Workers"
+## Set Face
+
+Switches the ped to the right freemode model first, then applies the face.
+
+```lua
+local ped, gender = exports["pedsense"]:setface({ Ped = ped, Face = "(Elders) Grey beard" })
+```
+
+**Returns:** `ped`, `gender`.
+
+## Outfit and face together
+
+```lua
+local ped = exports["pedsense"]:spawn({
+    Gender = "male",
+    Coords = vector4(24.47, -1346.62, 29.50, 271.0),
+    Outfit = "Shop Keeper",
+    Face = "random",
+    Script = GetCurrentResourceName(),
 })
 ```

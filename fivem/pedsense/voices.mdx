@@ -1,12 +1,13 @@
 ---
 title: "🔊 Add Voices"
+description: "Add your own NPC voice packs to PedSense."
 ---
 
-Manage custom NPC voice packs for PedSense. Add your own voice actors, organize dialogue, and test playback directly from the editor.
+Manage custom NPC voice packs for PedSense. Add your own voice actors, organise dialogue and test playback from the editor. Lines play positionally through `pimzu-bridge`.
 
-## 📁 Step 1: Navigate To Voices Folder
+## 📁 Step 1: Open the voices folder
 
-Go to folder and decide gender:
+Go to `pedsense/html/voices` and pick the gender folder:
 
 <Tree>
   <Tree.Folder name="html">
@@ -17,58 +18,64 @@ Go to folder and decide gender:
   </Tree.Folder>
 </Tree>
 
-## ➕ Step 2: Create A New Folder
+## ➕ Step 2: Create a new folder
 
-Name the folder:
+The folder name is the **Voice Id**, for example `cop`:
 
 <Tree>
   <Tree.Folder name="html">
     <Tree.Folder name="voices">
       <Tree.Folder name="male">
-        <Tree.Folder name="example" />
-      </Tree.Folder>
-      <Tree.Folder name="female">
-        <Tree.Folder name="example" />
+        <Tree.Folder name="cop" />
       </Tree.Folder>
     </Tree.Folder>
   </Tree.Folder>
 </Tree>
 
-## 🫳 Step 3: Put All Audio files in this folder
+## 🫳 Step 3: Put your audio files in the folder
+
+Use `.mp3` files. Keep the names short, because you can use them in code later.
 
 <Tree>
   <Tree.Folder name="html">
     <Tree.Folder name="voices">
       <Tree.Folder name="male">
-        <Tree.Folder name="example">
+        <Tree.Folder name="cop">
+          <Tree.File name="license.mp3" />
           <Tree.File name="hello.mp3" />
-          <Tree.File name="goodbye.mp3" />
         </Tree.Folder>
       </Tree.Folder>
-      <Tree.Folder name="female">
-        <Tree.File name="hello.mp3" />
-        <Tree.File name="goodbye.mp3" />
-      </Tree.Folder>
     </Tree.Folder>
   </Tree.Folder>
 </Tree>
-
-<Note>
-  Try to keep the names short you will need them later
-</Note>
 
 ## 🔄 Step 4: Restart PedSense
 
+```text
+restart pedsense
+```
+
 ## 🌐 Step 5: Open PedSense
 
-Navigate to the **Voices** tab and create a new voice
+Go to the **Voices** tab and press **Add** at the right end of the search bar.
 
-<Frame>
-  ![Image](/images/image-7.png "Image")
-</Frame>
+## ✨ Step 6: Fill out the fields
 
-## ✨ Step 6: Fill Out The Fields
-
-| Gender | Voice Id: | Label: |
+| Gender | Voice Id | Label |
 | --- | --- | --- |
-| Gender of Voice | Name of Folder | Display Name |
+| Gender of the voice | Name of the folder | Display name |
+
+You can also give each clip a **label**, such as `License`. Labels are what you pass to `Speak`.
+
+## 🎙️ Use the voice
+
+- On a **Stationary NPC**, pick the voice and a trigger (interaction, proximity, random, event, route or manual).
+- In a **Route**, add a **Talk** step.
+- From code, play any clip on any ped:
+
+```lua
+-- client: plays on this ped and waits until the line finishes
+exports["pedsense"]:Speak(ped, "male:cop", "License", 0.8)
+```
+
+See [Voice Exports](/untitled-page-7) for everything else.

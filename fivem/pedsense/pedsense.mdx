@@ -1,11 +1,68 @@
 ---
-title: "🫟Introduction"
+title: "🫟 Introduction"
+description: "Persistent, interactive NPCs for FiveM, built from an in-game editor."
 ---
 
-# Welcome to PedSense
+## Welcome to PedSense
 
-PedSense is an advanced NPC management system for FiveM that allows you to create realistic, interactive, and persistent NPCs without writing Lua. Design custom characters, create walking routes, assign voices, build interactions, and bring your server to life through an intuitive in-game editor.
+PedSense is an NPC management system for FiveM. You can create realistic, interactive and persistent NPCs without writing any Lua. Design outfits and faces, place NPCs in the world, give them walking routes and voices, and add target interactions, all from one in-game menu.
 
 <iframe src="https://www.youtube.com/embed/2JIJ7mIjCKg" title="YouTube video player" frameborder="0" className="w-full aspect-video rounded-xl" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
 
 [Purchase](https://pimzu.tebex.io/package/6987600)
+
+When you do want code, PedSense has a full set of client and server exports, and it ships with a `SKILL.md` so Claude can help you write scripts for it.
+
+<CardGroup cols={2}>
+  <Card title="Stationary NPCs" icon="person">
+    Saved NPCs placed in the world, with an outfit, face, emote, 3D text, map blip, target options and a voice. Players stream them in when they get close.
+  </Card>
+
+  <Card title="Routes" icon="route">
+    Step lists an NPC walks through: points, waits, emotes, weapons, voice lines, events, functions and return.
+  </Card>
+
+  <Card title="Outfits and Faces" icon="shirt">
+    A saved library of outfits and faces for male and female freemode peds. Click one to try it on.
+  </Card>
+
+  <Card title="Voices" icon="volume-high">
+    Your own mp3 voice packs, played positionally on any ped.
+  </Card>
+</CardGroup>
+
+## Requirements
+
+PedSense needs `pimzu-bridge`, and the bridge must start first. PedSense uses the bridge's helper functions, target system and positional audio.
+
+```cfg server.cfg
+ensure pimzu-bridge
+ensure pedsense
+
+# Who may edit PedSense data
+add_ace group.admin pedsense.admin allow
+```
+
+<Note>
+  Opening the menu does not grant any rights on its own. Every change is checked on the server, so players without access can't edit anything.
+</Note>
+
+## Where to next
+
+<CardGroup cols={2}>
+  <Card title="Using the menu" icon="table-cells" href="/fivem/pedsense/menu">
+    A tour of every tab in the editor.
+  </Card>
+
+  <Card title="Settings" icon="gear" href="/fivem/pedsense/untitled-page">
+    Command, keybind, permissions and defaults.
+  </Card>
+
+  <Card title="Client exports" icon="code" href="/untitled-page-4">
+    Spawn peds, run routes, apply outfits and play voices.
+  </Card>
+
+  <Card title="Write code with Claude" icon="sparkles" href="/fivem/pedsense/claude">
+    Use the bundled SKILL.md to get working PedSense code.
+  </Card>
+</CardGroup>

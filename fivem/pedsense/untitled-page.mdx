@@ -1,11 +1,53 @@
 ---
 title: "⚙️ Settings"
+description: "In-game, no-code configuration for PedSense."
 ---
 
-In Game no code configuration file for pedsense
+PedSense has no config file. Everything is set from the **Settings** tab in the menu. Changes apply to everyone once you press **Save**, which is pinned to the bottom of the page.
 
-## General Settings
+## General
 
-#### Route Test Model
+| Setting | What it does |
+| --- | --- |
+| **Theme** | Light or dark menu. Saved on this PC only. |
+| **Language** | Menu language. Saved on this PC only. |
+| **Route test model** | The ped model used when testing human routes that have no gender set. [FiveM ped model list](https://docs.fivem.net/docs/game-references/ped-models/) |
+| **Default voice volume** | Used when a voice line has no volume set. |
 
-Change the default model when testing routes. [Click Here](https://docs.fivem.net/docs/game-references/ped-models/) for the FiveM Model list
+## Command and keybind
+
+| Setting | What it does |
+| --- | --- |
+| **Command name** | The chat command that opens the menu (default `pedsense`). Changing it registers the new command right away for everyone online. |
+| **Open menu key** | Optional key that opens the menu. Only players with access can use it. |
+
+## Permissions
+
+The **Who can open Pedsense** section works like OmniCore's permissions.
+
+1. Type a permission (an ACE permission or group) into the bar and press **Add**.
+2. Each permission shows as a row. Press the red **×** to remove it.
+
+A player only needs one listed permission. `admin` and `god` always work, even when the list is empty.
+
+<Note>
+  Server access is also checked with the `pedsense.admin` ACE. Every change is checked on the server, so players without access can't edit anything even if they open the menu.
+</Note>
+
+```cfg server.cfg
+add_ace group.admin pedsense.admin allow
+```
+
+## Random appearance
+
+Applies to NPCs that use a random face. Outfits are never random.
+
+| Setting | What it does |
+| --- | --- |
+| **List mode** | **Only listed** uses just the numbers you enter. **Exclude listed** uses everything except them. |
+| **Drawable lists** | Numbers separated by commas, or ranges like `1-5`. Empty means no restriction. |
+| **Allow empty items** | Lets random picks include drawable 0 or cleared props. |
+
+## About
+
+Shows your version and the changelog.

@@ -1,242 +1,185 @@
 ---
 title: "Main Exports"
+description: "Spawn and manage peds from a client-side Lua file."
 ---
 
-Use these exports from a **client-side Lua file**.
+Use these exports from a **client-side** Lua file. Call them as `exports["pedsense"]:Name(...)` or `exports.pedsense:Name(...)`.
 
-Spawn Ped
+<Tip>
+  Most exports that can fail return `false, "reason"` or `{ ok = false, error = "reason" }` instead of throwing. Always check the result.
+</Tip>
 
-Spawns a ped using Pedsense and returns the created ped entity and processed ped data.
+## Spawn Ped
+
+Spawns a ped, dresses it and returns the entity and the data PedSense keeps for it. Returns `false` if the model can't load.
 
 ```lua
 local ped, data = exports["pedsense"]:spawn({
-
-    ------------------------------------------------------------------
-    -- PED APPEARANCE
-    ------------------------------------------------------------------
-
-    -- OPTION 1: Use a normal GTA ped model.
-    -- Use this if you just want to spawn a ped model without
-    -- using a saved Pedsense Outfit or Face.
-    Model = "a_m_m_business_01",
-
-    -- OR
-
-    -- OPTION 2: Use an Outfit and/or Face saved inside Pedsense.
-
-    -- Name of the saved Pedsense Outfit you want to use.
-    Outfit = "Shop Keeper",
-
-    -- Name of the saved Pedsense Face you want to use.
-    Face = "Shop Keeper",
-
-    -- Gender used when loading the Outfit / Face.
-    -- Use "male" or "female".
-    Gender = "male",
-
-
-    ------------------------------------------------------------------
-    -- LOCATION
-    ------------------------------------------------------------------
-
-    -- Where the ped will spawn.
-    -- vector4(X, Y, Z, Heading)
-    --
-    -- X / Y / Z = World position
-    -- Heading   = Direction the ped will face
-    Coords = vector4(
-        24.47,      -- X
-        -1346.62,   -- Y
-        29.50,      -- Z
-        271.0       -- Heading
-    ),
-
-
-    ------------------------------------------------------------------
-    -- SYNC
-    ------------------------------------------------------------------
-
-    -- Controls whether the ped is networked.
-    --
-    -- true  = Ped is networked/synchronized between players.
-    -- false = Ped only exists locally for this client.
-    --
-    -- Use true when other players need to see/interact with the
-    -- same networked ped.
-    Sync = true,
-
-
-    ------------------------------------------------------------------
-    -- 3D TEXT
-    ------------------------------------------------------------------
-
-    -- OPTIONAL
-    -- Displays 3D text above the spawned ped.
-    Text = {
-
-        -- Text displayed above the ped.
-        Message = "Shop Keeper",
-
-        -- Hex color of the text.
-        Color = "#FFFFFF",
-
-        -- GTA/FiveM font ID.
-        Font = 0,
-
-        -- Size of the text.
-        Size = 0.35,
-
-        -- Vertical position of the text above the ped.
-        Top = 1.0
-    },
-
-
-    ------------------------------------------------------------------
-    -- MAP BLIP
-    ------------------------------------------------------------------
-
-    -- OPTIONAL
-    -- Creates a map blip attached to the spawned ped.
-    Blip = {
-
-        -- Name displayed for the blip.
-        Title = "Shop",
-
-        -- GTA/FiveM blip sprite ID.
-        Sprite = 52,
-
-        -- GTA/FiveM blip color ID.
-        Color = 2,
-
-        -- Size of the blip.
-        Scale = 0.8
-    },
-
-    ------------------------------------------------------------------
-    -- EMOTE
-    ------------------------------------------------------------------
-
-    -- OPTIONAL
-    -- Animation dictionary and animation name to play on the ped.
-    Emote = {
-        Dict = "amb@world_human_stand_mobile@male@text@base",
-        Anim = "base"
-    },
-
-
-    ------------------------------------------------------------------
-    -- PED FLAGS
-    ------------------------------------------------------------------
-
-    -- OPTIONAL
-    -- Controls the behavior/properties of the spawned ped.
-    Flags = {
-
-        -- true  = Ped stays in its current position.
-        -- false = Ped is allowed to move.
-        Freeze = true,
-
-        -- true  = Ped cannot take damage or die.
-        -- false = Ped can take damage normally.
-        Invincible = true,
-
-        -- true  = Ped can react/become alert.
-        -- false = Prevent normal alert reactions.
-        Alert = false,
-
-        -- true  = Normal collision is enabled.
-        -- false = Players/entities can pass through the ped.
-        Collision = true
-    }
+    Gender = "female",
+    Coords = vector4(-1037.6, -2737.4, 20.17, 330.0),
+    Outfit = "(Airport) Clerk",
+    Face = "random",
+    Script = GetCurrentResourceName(),
+    Flags = { Freeze = true, Invincible = true },
+    Emote = { Dict = "amb@world_human_clipboard@male@idle_a", Anim = "idle_c" },
 })
 ```
+
+<ParamField path="Model" type="string | hash">
+  Any ped model. Leave it empty to use the freemode model for `Gender`, which you need for saved outfits and faces.
+</ParamField>
+
+<ParamField path="Gender" type='"male" | "female"'>
+  Used when `Model` is empty. Random if missing.
+</ParamField>
+
+<ParamField path="Coords" type="vector4">
+  Where the ped spawns. Defaults to the player's position.
+</ParamField>
+
+<ParamField path="Outfit" type="string | number">
+  A saved outfit: its number, its name such as `"Shop Keeper"`, or `"(Tag) Name"`. Passing only a tag picks a random outfit with that tag. Freemode only.
+</ParamField>
+
+<ParamField path="Face" type="string | number">
+  A saved face, in the same formats, or `"random"`. Freemode only.
+</ParamField>
+
+<ParamField path="Tag" type="string">
+  Fallback tag used when looking up `Outfit` or `Face`.
+</ParamField>
+
+<ParamField path="Sync" default="true" type="boolean">
+  `true` networks the ped and every client applies its look. `false` makes a ped only you can see.
+</ParamField>
+
+<ParamField path="Script" type="string">
+  The owning resource. Its peds are deleted when it stops. Pass `GetCurrentResourceName()`.
+</ParamField>
+
+<ParamField path="PedType" default="4" type="number">
+  GTA ped type.
+</ParamField>
+
+<ParamField path="GhostOnSpawn" type="number">
+  Milliseconds with collision off against nearby players after spawning.
+</ParamField>
+
+<ParamField path="Flags" type="table">
+  `{ Freeze, Invincible, Alert, Collision }`
+</ParamField>
+
+<ParamField path="Blip" type="table">
+  `{ Sprite, Color, Scale, Title }`
+</ParamField>
+
+<ParamField path="Text" type="table">
+  3D text above the ped: `{ Message, Color = "#RRGGBB", Font = 0/1/2/4/7, Size, Top }`
+</ParamField>
+
+<ParamField path="Emote" type="table">
+  `{ Dict, Anim }`
+</ParamField>
+
+<ParamField path="Target" type="string">
+  Name of a [target function](/fivem/pedsense/route-exports#register-target-function) to run once the ped spawns. Called as `fn(ped, info, name)`.
+</ParamField>
 
 **Returns:**
 
-- `ped` — The spawned ped entity.
-- `data` — The processed Pedsense ped data.
+`ped` — The spawned ped entity.
 
----
+`data` — The data PedSense keeps for the ped.
 
-Route
+## Ped helpers
 
-Starts a saved Pedsense route on a ped.
-
-```lua
-exports["pedsense"]:Route(ped, routeName, function(data)
-        -- data.Index tells you which route step is currently being
-        -- triggered.
-        --
-        -- You can check the Index to make different route steps
-        -- perform different actions.
-
-
-        -- ROUTE STEP 1
-        if data.Index == 1 then
-
-            print("Ped reached route step 1")
-
-            -- Put any custom code you want here.
-            --
-            -- Example:
-            -- TriggerEvent("myresource:firstStep")
-
-        end
-
-
-        -- ROUTE STEP 2
-        if data.Index == 2 then
-
-            print("Ped reached route step 2")
-
-            -- Example custom code:
-            -- TriggerServerEvent("myresource:secondStep")
-
-        end
-
-
-        -- ROUTE STEP 3
-        if data.Index == 3 then
-
-            print("Ped reached route step 3")
-
-            -- You can access the ped here as well.
-            TaskTurnPedToFaceEntity(
-                ped,
-                PlayerPedId(),
-                1000
-            )
-
-        end
-
-
-        ------------------------------------------------------------------
-        -- VIEW ALL CALLBACK DATA
-        ------------------------------------------------------------------
-
-        -- Useful while developing to see everything Pedsense
-        -- returned for the current route step.
-        print(json.encode(data))
-
-    end, deletePedOnStop
-)
-```
-
-**Parameters:**
-
-- `ped` — Ped entity or Pedsense ped entry.
-- `routeName` — Name or key of the saved route.
-- `onStep` — Optional callback triggered during the route.
-- `deletePedOnStop` — Whether the ped should be deleted when the route stops.
-
-**Example:**
+### Is PedSense Ped
 
 ```lua
-local ped = exports["pedsense"]:spawn({
-    Model = "a_m_m_business_01",
-    Coords = vector4(215.76, -810.12, 30.73, 157.0),
-    Sync = true
-})
-
-exports["pedsense"]:Route(ped, "Walk To Store")
+local isOurs = exports["pedsense"]:IsPedsensePed(ped)
 ```
+
+Returns `true` when PedSense spawned the ped (with `spawn`, for a stationary NPC, or for a route).
+
+### Get Ped Script
+
+```lua
+local resource = exports["pedsense"]:GetPedScript(ped)
+```
+
+Returns the resource that owns the ped, or `nil`.
+
+### Get Ped Data
+
+```lua
+local data = exports["pedsense"]:GetPedData(ped)
+```
+
+Returns the data PedSense keeps for the ped (`Outfit`, `Face`, `Script`, `Net`, ...), or `nil`.
+
+### Get Spawned Peds
+
+```lua
+local peds = exports["pedsense"]:GetSpawnedPeds(GetCurrentResourceName())
+```
+
+Lists peds spawned through `spawn`. Pass a resource name to get only the peds it owns.
+
+### Delete Ped
+
+```lua
+exports["pedsense"]:DeletePed(ped)
+exports["pedsense"]:DeletePed({ [ped1] = true, [ped2] = true })
+```
+
+Deletes the ped or peds and stops their voice lines.
+
+## Stationary NPCs
+
+### Get Stationary Ped
+
+```lua
+local ped = exports["pedsense"]:GetStationaryPed("stationary_12")
+```
+
+Returns the entity of a stationary NPC while it is streamed in near the player, or `nil`.
+
+### Get Stationary Peds
+
+```lua
+for id, ped in pairs(exports["pedsense"]:GetStationaryPeds()) do
+    print(id, ped)
+end
+```
+
+Returns every stationary NPC that is streamed in right now, as `{ [id] = ped }`.
+
+### Add Stationary
+
+```lua
+local result = exports["pedsense"]:AddStationary(id, data)
+```
+
+- With `data.Sync = true` it saves through the server (admins only) and returns `{ ok, key }`.
+- Otherwise it spawns a stationary NPC only on this client and returns the ped.
+
+On the server, use [`SaveStationary`](/fivem/pedsense/server-exports#save-stationary) instead.
+
+### Delete Stationary
+
+```lua
+local result = exports["pedsense"]:DeleteStationary("stationary_12")
+if not result.ok then print(result.error) end
+```
+
+Deletes a saved stationary NPC. Admins only.
+
+## Menu
+
+```lua
+exports["pedsense"]:OpenMenu()
+exports["pedsense"]:CloseMenu()
+local open = exports["pedsense"]:IsMenuOpen()
+```
+
+Opening the menu doesn't grant any rights. Every change is still checked on the server.

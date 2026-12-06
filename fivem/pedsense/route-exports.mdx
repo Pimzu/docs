@@ -1,0 +1,137 @@
+---
+title: "Route Exports"
+description: "Run routes, and register route and target functions. Client side."
+---
+
+Routes run **on the client that owns the ped**. To start one from the server, trigger a client event and call `Route` there.
+
+## Route
+
+Starts a route on a ped. Aliases: `RouteSteps`, `CreateRoute`.
+
+```lua
+local err, ped = exports["pedsense"]:Route(ped, route, onStep, deletePedOnStop)
+if err then print("route failed:", err) end
+```
+
+<ParamField path="ped" type="entity | table | nil">
+  A ped entity, `{ Entity = ped }`, `{ Net = netId }`, or `nil`. With `nil`, PedSense spawns an NPC at the route's start point using the route's appearance.
+</ParamField>
+
+<ParamField path="route" type="number | string | table">
+  A saved route key, a saved route name, or an inline route (see below).
+</ParamField>
+
+<ParamField path="onStep" type="function">
+  Called after each step finishes with `stepData`. Return `"Stop"` to stop the route, or `"Stop", true` to stop it and delete the ped. If the route has Function steps, `onStep` handles those too and must return `true` before the route continues.
+</ParamField>
+
+<ParamField path="deletePedOnStop" type="boolean">
+  Delete the ped when the route stops.
+</ParamField>
+
+**Returns:** `nil, ped` on success, or an error string.
+
+### Step data
+
+Every `stepData` has `Index` and `Type`, plus:
+
+| Type | Extra fields |
+| --- | --- |
+| `coord` | `Coords` `{x, y, z, heading}` |
+| `function` | `Name`, `Arguments` |
+| `event` | `Name`, `Side`, `Arguments` |
+| `talk` | `Voice`, `Gender`, `Clip` |
+| `wait` | `Duration` |
+| `weapon` | `Action`, `Weapon`, `All`, `Ammo` |
+| `emote` | `Dictionary`, `Animation`, `Duration` |
+
+```lua
+exports["pedsense"]:Route(ped, "Walk To Store", function(step)
+    if step.Type == "coord" and step.Index == 2 then
+        print("halfway")
+    end
+    print(json.encode(step)) -- see everything for this step
+end)
+```
+
+### Inline routes
+
+You don't have to save a route in the menu. Pass `{ Name, Steps }`, or just the steps array. Times here are in **seconds**.
+
+```lua
+local err, ped = exports["pedsense"]:Route(nil, {
+    Name = "Guard walk",
+    Steps = {
+        { Type = "Start",    Coords = vector4(100.0, 200.0, 30.0, 90.0) },
+        { Type = "Coords",   Coords = vector3(110.0, 205.0, 30.0), Speed = 1.0, Wait = 2 },
+        { Type = "Emote",    Dict = "amb@world_human_smoking@male@male_a@idle_a", Anim = "idle_a", Time = 5 },
+        { Type = "Wait",     Time = 3 },
+        { Type = "Weapon",   Action = "give", Weapon = "WEAPON_PISTOL", Ammo = 50 },
+        { Type = "Talk",     Gender = "male", Voice = "cop", Mode = "random", Volume = 0.6 },
+        { Type = "Event",    Client = "myres:client:arrived", Data = { gate = 2 } },
+        { Type = "Function", Name = "OpenGate", Arguments = { gate = 2 } },
+        { Type = "Return" }, -- walk back through the points in reverse
+    },
+})
+```
+
+<Note>
+  The editor's own format uses lowercase keys and milliseconds, for example `{ type = "coord", coords = {x, y, z, heading}, speed, waitAfter = 2000, approach = "walk" }` and `{ type = "wait", duration = 3000 }`. Both formats work.
+</Note>
+
+## Stop Route
+
+```lua
+local stopped = exports["pedsense"]:StopRoute(ped, deletePed)
+```
+
+## Return Route
+
+```lua
+exports["pedsense"]:ReturnRoute(ped)
+```
+
+Makes the ped walk back along its route.
+
+## Is Route Running
+
+```lua
+local running = exports["pedsense"]:IsRouteRunning(ped)
+```
+
+## Get Routes
+
+```lua
+local routes = exports["pedsense"]:GetRoutes()
+```
+
+Returns the saved routes this client knows about.
+
+## Register Route Function
+
+Makes a function available to **Function** route steps. Pass `nil` as `fn` to remove it. Works across resources.
+
+```lua
+exports["pedsense"]:RegisterRouteFunction("OpenGate", function(data)
+    -- data = { Ped, Route, Step, Name, Arguments }
+    TriggerServerEvent("myres:openGate", data.Arguments.gate)
+end)
+```
+
+Return `"Stop"` or `"Stop", true` to stop the route.
+
+## Register Target Function
+
+Stationary target options (and the `Target` field of `spawn`) can call a function by name.
+
+```lua
+exports["pedsense"]:RegisterTargetFunction("OpenShop", function(data)
+    -- data = { Ped, PlayerId, Stationary, Option, Name, Arguments }
+    exports.myshop:Open(data.Arguments.shop)
+end)
+```
+
+## Sync a walker for everyone
+
+Spawn the ped with `Sync = true` on one client (for example the closest player) and run the route there. Everyone sees the same walker.

@@ -1,103 +1,64 @@
 ---
 title: "Voice Exports"
+description: "Play voice lines on peds and stationary NPCs. Client side."
 ---
 
-### Speak
+Voices live in `html/voices/<gender>/<voiceId>/*.mp3` and play positionally through `pimzu-bridge`. See [Add Voices](/fivem/pedsense/voices).
 
-Makes any valid ped entity speak using a saved Pedsense voice line.
+## Speak
+
+Plays one labelled line on any ped and **waits until it finishes**.
 
 ```lua
-local success, result = exports["pedsense"]:Speak(
-	ped,
-	"Showcase",
-	"Greeting",
-	1.0
-)
+local soundId, err = exports["pedsense"]:Speak(ped, "male:cop", "License", 0.8)
+if not soundId then print(err) end
 ```
 
-**Parameters:**
+<ParamField path="ped" type="entity" required>
+  Any ped.
+</ParamField>
 
-- `ped` — Ped entity that should speak.<br />
-- `voiceId` — Saved Pedsense voice.<br />
-- `label` — Audio label/line to play.<br />
-- `volume` — Playback volume from `0.0` to `2.0`.<br />
+<ParamField path="voiceId" type="string" required>
+  `"cop"`, `"male:cop"` or `"female:departure"`.
+</ParamField>
 
-You can explicitly specify a gender catalog:
+<ParamField path="label" type="string" required>
+  The clip's label from the Voices tab, or its file name.
+</ParamField>
 
-```lua
-exports["pedsense"]:Speak(
-	ped,
-	"male:barista",
-	"Greeting",
-	1.0
-)
-```
+<ParamField path="volume" type="number">
+  `0.0` to `2.0`.
+</ParamField>
 
-Or:
+**Returns:** `soundId`, or `false, error`.
 
-```lua
-exports["pedsense"]:Speak(ped,
-	"female:cashier",
-	"Welcome",
-	1.0
-)
-```
+## Play Ped Voice
 
----
-
-### Play Ped Voice
-
-Plays a voice line using a Pedsense ped ID.
+Plays the voice configured on a stationary NPC.
 
 ```lua
-exports["pedsense"]:PlayPedVoice(pedId, {
-	voice = "Showcase",
-	label = "Greeting"
+exports["pedsense"]:PlayPedVoice("stationary_12", {
+    clip = "License",   -- optional
+    mode = "random",    -- random / sequential / specific
+    volume = 0.8,
+    sync = true,        -- play for everyone nearby (NPC trigger must be "event")
 })
 ```
 
-For synchronized playback:
+**Returns:** `soundId`, or `false, error`.
+
+## Stop and check
 
 ```lua
-exports["pedsense"]:PlayPedVoice(pedId, {
-	voice = "Showcase",
-	label = "Greeting",
-	sync = true
-})
+exports["pedsense"]:StopPedVoice("stationary_12")
+local playing = exports["pedsense"]:IsPedVoicePlaying("stationary_12")
+exports["pedsense"]:StopVoiceEntity(ped) -- stop whatever this ped is saying
 ```
 
----
-
-### Stop Ped Voice
-
-Stops voice audio currently playing from a Pedsense ped.
+## Events
 
 ```lua
-local stopped = exports["pedsense"]:StopPedVoice(pedId)
+-- server -> one client
+TriggerClientEvent("pedsense:client:playVoice", src, "stationary_12", { clip = "License" })
+TriggerClientEvent("pedsense:client:stopVoice", src, "stationary_12")
 ```
-
-**Returns:**
-
-- `true` when matching audio was stopped.<br />
-- `false` when no matching audio was playing.<br />
-
----
-
-### Is Ped Voice Playing
-
-Checks whether a Pedsense ped currently has voice audio playing.
-
-```lua
-local playing = exports["pedsense"]:IsPedVoicePlaying(pedId)
-
-if playing then
-
-print("Ped is currently speaking")
-
-end
-```
-
-**Returns:**
-
-- `true` — Voice audio is playing.<br />
-- `false` — Voice audio is not playing.

@@ -1,42 +1,65 @@
 ---
 title: "Outfit Exports"
+description: "Fetch and apply saved outfits. Client side."
 ---
 
-### Get Outfit
+Outfits only work on freemode peds (`mp_m_freemode_01` / `mp_f_freemode_01`).
 
-Gets an outfit from the Pedsense outfit library.
+Every outfit export takes a **lookup** table:
 
-**By Name:**
+| Field | Notes |
+| --- | --- |
+| `Key` | The outfit's number in that gender's list |
+| `Name` | The outfit name, such as `"Office casual"` |
+| `Tag` | Limits the lookup to a tag. A tag on its own picks a random outfit with that tag. |
+| `Gender` | `"male"` or `"female"` |
+| `Ped` | The ped to dress. Defaults to the player. |
+| `Outfit` | Shortcut: a key, a name, `"(Tag) Name"` or `{ Key, Name, Tag }` |
+
+<Warning>
+  Outfits are never random. `"random"` only works for faces.
+</Warning>
+
+## Get Outfit
+
+Fetches a saved outfit from the server. Doesn't apply it.
 
 ```lua
-local outfit = exports["pedsense"]:getoutfit({
-	Gender = "male",
-	Name = "Security",
-	Tag = "Police"
+local outfit, name, tag, key = exports["pedsense"]:getoutfit({
+    Gender = "male",
+    Name = "Security",
+    Tag = "Police",
 })
 ```
 
-**Returns:**
+**Returns:** `outfit` (clothing data), `name`, `tag`, `key`.
 
-- `outfit` — Clothing data.<br />
-- `name` — Saved outfit name.<br />
-- `tag` — Outfit tag.<br />
-- `key` — Outfit key.<br />
+## Wear Outfit
 
----
-
-### Set Outfit
-
-Gets an outfit from Pedsense and immediately applies it to a ped.
+Applies the outfit to `Ped`, or to the player. The ped must already be the right freemode model.
 
 ```lua
-local success = exports["pedsense"]:setoutfit({
-	Ped = ped,
-	Gender = "male",
-	Name = "Security"
+local ok = exports["pedsense"]:wearoutfit({ Ped = ped, Name = "Office casual", Gender = "male" })
+```
+
+**Returns:** `true` when the outfit was applied.
+
+## Set Outfit
+
+Switches the ped to the right freemode model first, then applies the outfit.
+
+```lua
+local ped, gender = exports["pedsense"]:setoutfit({
+    Ped = ped,
+    Outfit = "(Police) Security",
+    Gender = "male",
 })
 ```
 
-**Returns:**
+**Returns:** `ped` (the ped can change when the model switches), `gender`.
 
-- `success` — `true` when the outfit was successfully applied.<br />
+## Get Gender
+
+```lua
+local gender = exports["pedsense"]:GetGender(ped) -- "male", "female" or "other"
+```
