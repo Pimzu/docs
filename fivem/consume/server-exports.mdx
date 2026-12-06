@@ -1,0 +1,43 @@
+---
+title: "Server Exports"
+description: "Check admins, make players use consumables, and read settings from the server."
+keywords: ["consume", "server exports", "IsAdmin", "UseItem"]
+---
+
+Use these exports from a **server-side** Lua file. Server exports are trusted, so they skip the admin check. Check [`IsAdmin`](#is-admin) yourself when a player triggers them. Changes made through exports are saved and show up in every open menu right away.
+
+More server exports: [Item Exports](/fivem/consume/item-exports), [Level Exports](/fivem/consume/level-exports) and [Emote, Prop and Effect Exports](/fivem/consume/effect-exports).
+
+## Admin
+
+### Is Admin
+
+```lua
+local allowed = exports["consume"]:IsAdmin(source)
+```
+
+`true` if the player has the `consume.admin` ACE, the `command` ACE, the bridge override, or one of the menu permissions from [Settings](/fivem/consume/menu#settings) (plus `admin` and `god`). The server uses this same check for every save, delete and settings change in the menu. Results are cached for 10 seconds.
+
+## Using items
+
+### Use Item
+
+```lua
+local ok, err = exports["consume"]:UseItem(source, "sandwich")
+```
+
+Plays the full consume flow for the player: the emote, the prop, stats, effects and alcohol or drug level, exactly like using it from the inventory. If the item has **Remove after use**, one is removed when the player has it. Returns `false, "Item isn't a consumable"` or `false, "Invalid player"` on failure.
+
+```lua
+-- a bartender NPC that serves a beer
+RegisterNetEvent("bar:server:serve", function()
+    exports["consume"]:UseItem(source, "beer")
+end)
+```
+
+## Settings and version
+
+| Export | Returns |
+| --- | --- |
+| `GetSettings()` | `{ commands = { menu = { name, keybind?, permissions } }, ui = { language }, alcohol = { custom, allowOverdose, decayRate, decayInterval, ... }, drugs = { custom, allowOverdose, systemDuration, ... } }` |
+| `GetVersion()` | `current, latest` |

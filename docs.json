@@ -32,13 +32,21 @@
                   "fivem/consume/alcohol-and-drugs",
                   {
                     "group": "Client Exports",
-                    "pages": []
+                    "pages": [
+                      "fivem/consume/client-exports"
+                    ]
                   },
                   {
                     "group": "Server Exports",
-                    "pages": []
+                    "pages": [
+                      "fivem/consume/server-exports",
+                      "fivem/consume/item-exports",
+                      "fivem/consume/level-exports",
+                      "fivem/consume/effect-exports"
+                    ]
                   },
-                  "fivem/pedsense/pedsense-2"
+                  "fivem/consume/events",
+                  "fivem/consume/claude"
                 ]
               },
               {

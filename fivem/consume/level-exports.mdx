@@ -1,0 +1,56 @@
+---
+title: "Level Exports"
+description: "Read and change a player's alcohol and drug levels from the server."
+keywords: ["consume", "alcohol level", "drug level", "ResetLevels", "breathalyser"]
+---
+
+Server-side exports for [alcohol and drug levels](/fivem/consume/alcohol-and-drugs). Levels are saved for each character and wear off over time. Every change updates the player's effects right away.
+
+## Reading levels
+
+| Export | Returns |
+| --- | --- |
+| `GetAlcohol(source)` | `1`-`150`, or `false` when sober. |
+| `GetAlcoholLevel(source)` | `0`-`150`. |
+| `GetDrugs(source)` | `{ [drug] = true }` for every drug in the system, or `false`. |
+| `GetDrugLevel(source)` | Total of all drugs, `0`-`100`. |
+| `GetDrugLevels(source)` | `{ [drug] = level }` |
+| `IsDrunk(source)` / `IsHigh(source)` | `boolean` |
+
+```lua
+-- breathalyser
+RegisterCommand("breathalyse", function(source, args)
+    local target = tonumber(args[1])
+    local level = exports["consume"]:GetAlcoholLevel(target)
+    TriggerClientEvent("chat:addMessage", source, { args = { "BAC", ("%.2f"):format(level / 1000) } })
+end)
+```
+
+## Alcohol
+
+| Export | Notes |
+| --- | --- |
+| `SetAlcohol(source, level)` | Returns the new level. `SetAlcoholLevel` is the same. |
+| `AddAlcohol(source, amount)` | A negative amount sobers up. Returns the new level. `AddAlcoholLevel` is the same. |
+| `ClearAlcohol(source)` | Sets alcohol to 0. |
+
+## Drugs
+
+| Export | Notes |
+| --- | --- |
+| `AddDrugs(source, amount, drugType, effects?)` | Adds to one drug. `effects` is an item effect table that keeps playing while that drug is active. `AddDrugLevel` and `AddDrug` are the same. |
+| `SetDrugs(source, { [drug] = level })` | Replaces every drug level. |
+| `SetDrugLevel(source, level, drugType?, effects?)` | Replaces the levels with one drug. |
+| `ClearDrugs(source)` | Removes every drug and its effects. |
+
+```lua
+exports["consume"]:AddDrugs(source, 15, "meth", { time = 10, selected = { Ripple = true, Shake = true } })
+```
+
+## Reset Levels
+
+```lua
+exports["consume"]:ResetLevels(source)
+```
+
+Sets alcohol and every drug to 0 and stops their effects. Good for hospitals and revives.

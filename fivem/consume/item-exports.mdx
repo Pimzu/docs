@@ -1,0 +1,99 @@
+---
+title: "Item Exports"
+description: "Add, read, change and remove consumable items from the server."
+keywords: ["consume", "AddItem", "AddAlcoholItem", "AddDrugItem", "UpdateItem"]
+---
+
+Server-side exports for the items on the **Items**, **Alcohol** and **Drugs** tabs. Item names are your framework's item names, such as `water` or `beer`.
+
+## The item record
+
+This is what the menu saves and what these exports read and write. Every field is optional.
+
+```lua
+{
+    emote = "Drink",                 -- emote name from the Emotes tab
+    prop = "Water Bottle",           -- prop name from the Props tab
+    stats = { thirst = 25, hunger = 0, health = 0, shield = 0, stress = 0 },
+    effects = {
+        time = 2,                    -- minutes
+        selected = { Blur = true, Shake = true },
+    },
+    removeAfterUse = true,
+    -- alcohol items
+    alcohol = true, alcoholAmount = { min = 5, max = 20 },
+    -- drug items
+    drug = true, drugType = "meth", drugAmount = { min = 5, max = 20 },
+}
+```
+
+## Adding items
+
+### Add Item
+
+```lua
+exports["consume"]:AddItem("sandwich", {
+    emote = "Eat",
+    prop = "Burger",
+    stats = { hunger = 30 },
+    removeAfterUse = true,
+})
+```
+
+Adds or replaces a consumable and makes the item usable. Returns `true`. You can also pass one table with `name` inside it.
+
+### Add Alcohol Item
+
+```lua
+exports["consume"]:AddAlcoholItem("tequila", {
+    emote = "Drink",
+    prop = "Shot Glass",
+    alcoholAmount = { min = 15, max = 25 },
+    removeAfterUse = true,
+})
+```
+
+Same as Add Item, marked as alcohol so it shows on the Alcohol tab.
+
+### Add Drug Item
+
+```lua
+exports["consume"]:AddDrugItem("joint", {
+    emote = "Smoke",
+    prop = "Joint",
+    drugType = "weed",
+    drugAmount = { min = 5, max = 10 },
+    effects = { time = 5, selected = { Green = true } },
+    removeAfterUse = true,
+})
+```
+
+Same as Add Item, marked as a drug. `AddDrugsItem` does the same.
+
+## Reading items
+
+| Export | Returns |
+| --- | --- |
+| `GetItems(category?)` | `{ [name] = item }`. `category` is `"items"`, `"alcohol"` or `"drugs"`; leave it out for all. |
+| `GetItem(name)` | The item and its exact key, or `nil`. The name match ignores case. |
+| `IsConsumable(name)` | `boolean` |
+| `GetItemCategory(name)` | `"items"`, `"alcohol"`, `"drugs"` or `nil`. |
+| `GetItemList()` | Your framework's full item catalog, the list the menu shows when you add an item. |
+
+## Changing items
+
+### Update Item
+
+```lua
+local ok, err = exports["consume"]:UpdateItem("water", { stats = { thirst = 40 } })
+```
+
+Changes only the fields you pass. Returns `false, "Item isn't a consumable"` if the item isn't set up yet.
+
+### Remove Item
+
+```lua
+exports["consume"]:RemoveItem("water")
+```
+
+The item stops being consumable. The inventory item itself isn't touched.
