@@ -35,7 +35,15 @@
                 "pages": [
                   "fivem/omnicore/overview",
                   "fivem/omnicore/menu",
-                  "fivem/omnicore/locations"
+                  "fivem/omnicore/locations",
+                  {
+                    "group": "Client Exports",
+                    "pages": []
+                  },
+                  {
+                    "group": "Server Exports",
+                    "pages": []
+                  }
                 ]
               },
               {
