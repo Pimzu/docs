@@ -28,6 +28,7 @@
                 "group": "Consume",
                 "pages": [
                   "fivem/consume/overview",
+                  "fivem/consume/menu",
                   "fivem/pedsense/pedsense-2"
                 ]
               },
