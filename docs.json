@@ -33,6 +33,8 @@
               {
                 "group": "OmniCore",
                 "pages": [
+                  "fivem/omnicore/overview",
+                  "fivem/omnicore/menu",
                   "fivem/omnicore/locations"
                 ]
               },
