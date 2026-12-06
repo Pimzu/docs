@@ -1,0 +1,69 @@
+---
+title: "🫟 Overview"
+description: "Usable food, drinks, alcohol and drugs with emotes, held props, stats and screen effects, set up from an in-game menu."
+keywords: ["consume", "food", "drink", "alcohol", "drugs", "items", "fivem"]
+---
+
+## Welcome to Consume
+
+Consume turns your inventory items into things players can eat, drink, smoke and take. Pick an item in the menu, choose an animation, a prop for the hand, the stats it restores and the effects it causes, and it works right away. No config files.
+
+<iframe src="https://www.youtube.com/embed/2JIJ7mIjCKg" title="YouTube video player" frameborder="0" className="w-full aspect-video rounded-xl" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
+
+When you want code, Consume has client and server exports, and it ships with a `SKILL.md` so Claude can help you write scripts for it.
+
+<CardGroup cols={2}>
+  <Card title="Food and drinks" icon="burger">
+    Any framework item becomes usable. Set hunger, thirst, health, armour and stress, and whether the item is used up.
+  </Card>
+
+  <Card title="Alcohol and drugs" icon="wine-glass">
+    Saved alcohol and drug levels that wear off over time, with blur, shaking, stumbling, impaired driving and optional overdose.
+  </Card>
+
+  <Card title="Emotes and props" icon="hand">
+    Seven built-in animations and about 80 hand props. Place props with an in-game 3D move and rotate gizmo.
+  </Card>
+
+  <Card title="Screen and body effects" icon="sparkles">
+    Nine screen filters and six physical effects (shake, fall, stumble, pass out, stamina, god mode) with a timer.
+  </Card>
+</CardGroup>
+
+[Purchase on Tebex](https://pimzu.tebex.io/package/6987600)
+
+## Requirements
+
+Consume needs `pimzu-bridge`, and the bridge must start first. Consume reads your item list through the bridge and removes used items through your inventory when the bridge finds one.
+
+```cfg server.cfg
+ensure pimzu-bridge
+ensure consume
+
+# Who may save changes in the menu
+add_ace group.admin consume.admin allow
+```
+
+<Note>
+  Opening the menu doesn't grant any rights on its own. Every save, delete and settings change is checked on the server. See [Is Admin](/fivem/consume/server-exports#is-admin).
+</Note>
+
+## Where to next
+
+<CardGroup cols={2}>
+  <Card title="Using the menu" icon="table-cells" href="/fivem/consume/menu">
+    A tour of every tab, the item editor and settings.
+  </Card>
+
+  <Card title="Alcohol and drugs" icon="wine-glass" href="/fivem/consume/alcohol-and-drugs">
+    How levels build up, wear off and cause effects.
+  </Card>
+
+  <Card title="Server exports" icon="code" href="/fivem/consume/server-exports">
+    Add consumables, use items for players and read levels.
+  </Card>
+
+  <Card title="Write code with Claude" icon="sparkles" href="/fivem/consume/claude">
+    Use the bundled SKILL.md to get working Consume code.
+  </Card>
+</CardGroup>

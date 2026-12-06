@@ -27,6 +27,7 @@
               {
                 "group": "Consume",
                 "pages": [
+                  "fivem/consume/overview",
                   "fivem/pedsense/pedsense-2"
                 ]
               },
