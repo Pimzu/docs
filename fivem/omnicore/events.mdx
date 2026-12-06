@@ -1,0 +1,40 @@
+---
+title: "📡 Events"
+description: "Events OmniCore fires when staff use the menu or your code calls an export."
+---
+
+All OmniCore events are local events. Listen with `AddEventHandler` on the same side.
+
+## Server events
+
+| Event | Payload |
+| --- | --- |
+| `omnicore:server:action` | `{ Action, Source, Target, Name, Amount, Grade, Coords, Ok, Msg }` |
+| `omnicore:server:locationsChanged` | `{ Action = "add" / "update" / "delete", Key, Location }` |
+| `omnicore:server:settingsSaved` | `(settings, source)` |
+
+`omnicore:server:action` fires for every give, spawn, job change and teleport, from the menu and from exports. `Action` is `"item"`, `"weapon"`, `"vehicle"`, `"job"` or `"tp"`. `Source` is the player who did it, or `0` for a server export. `Target` is the player it was done to. Requests that fail validation, such as an unknown item, don't fire it.
+
+```lua
+-- server: log every OmniCore action
+AddEventHandler("omnicore:server:action", function(data)
+    if not data.Ok then return end
+    local by = data.Source == 0 and "server" or GetPlayerName(data.Source)
+    print(("[OmniCore] %s: %s"):format(by, data.Msg))
+end)
+```
+
+## Client events
+
+| Event | Payload |
+| --- | --- |
+| `omnicore:client:menuOpened` | none |
+| `omnicore:client:menuClosed` | none |
+| `omnicore:client:locationsUpdated` | `(locations)`, the full list |
+| `omnicore:client:jobsUpdated` | `(jobs)` |
+
+```lua
+-- client: hide your HUD while the menu is open
+AddEventHandler("omnicore:client:menuOpened", function() exports["myhud"]:Hide() end)
+AddEventHandler("omnicore:client:menuClosed", function() exports["myhud"]:Show() end)
+```

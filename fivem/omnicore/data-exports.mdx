@@ -1,0 +1,51 @@
+---
+title: "Data Exports"
+description: "Read items, weapons, vehicles, jobs, settings and version from the server."
+---
+
+Use these exports from a **server-side** Lua file. Every list comes straight from your framework and is keyed by name.
+
+## Catalog
+
+| Export | Returns |
+| --- | --- |
+| `GetItems()` | `{ [name] = { label, ... } }` |
+| `GetItem(name)` | One item or `nil` |
+| `GetWeapons()` | `{ [name] = { label, ... } }` |
+| `GetWeapon(name)` | One weapon or `nil` |
+| `GetVehicles()` | `{ [model] = { name, model, ... } }` |
+| `GetVehicle(model)` | One vehicle or `nil` |
+| `GetJobs()` | `{ [name] = { label, grades, ... } }` |
+| `GetJob(name)` | One job or `nil` |
+
+Single lookups ignore case. Extra fields depend on your framework (QBCore, ESX, Qbox and so on).
+
+```lua
+local item = exports["omnicore"]:GetItem("water")
+if item then print(item.label) end
+```
+
+### Refresh Shared
+
+```lua
+exports["omnicore"]:RefreshShared()
+```
+
+Reloads items, weapons, vehicles and jobs from your framework and sends them to every open menu. Call it after your resource adds items or vehicles while the server is running. Jobs also refresh on their own every 5 seconds.
+
+## Settings
+
+```lua
+local settings = exports["omnicore"]:GetSettings()
+print(settings.commands.menu.name) -- "omnicore"
+```
+
+Returns `{ commands = { menu = { name, keybind, permissions } }, ui = { language, theme } }`.
+
+## Version
+
+```lua
+local current, latest = exports["omnicore"]:GetVersion()
+```
+
+`latest` is `nil` when there's no update information.

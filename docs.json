@@ -38,12 +38,20 @@
                   "fivem/omnicore/locations",
                   {
                     "group": "Client Exports",
-                    "pages": []
+                    "pages": [
+                      "fivem/omnicore/client-exports"
+                    ]
                   },
                   {
                     "group": "Server Exports",
-                    "pages": []
-                  }
+                    "pages": [
+                      "fivem/omnicore/server-exports",
+                      "fivem/omnicore/data-exports",
+                      "fivem/omnicore/location-exports"
+                    ]
+                  },
+                  "fivem/omnicore/events",
+                  "fivem/omnicore/claude"
                 ]
               },
               {
