@@ -1,0 +1,85 @@
+---
+title: "Client Exports"
+description: "Open the menu, read coordinates and data, and run menu actions from the client."
+---
+
+Use these exports from a **client-side** Lua file.
+
+## Menu
+
+### Open Menu
+
+```lua
+local opened = exports["omnicore"]:OpenMenu()
+```
+
+Opens the menu with the normal permission check. Players without access see "Access Denied" and it returns `false`.
+
+### Close Menu
+
+```lua
+exports["omnicore"]:CloseMenu() -- false if it wasn't open
+```
+
+### Is Menu Open
+
+```lua
+if exports["omnicore"]:IsMenuOpen() then return end
+```
+
+### Get Command
+
+```lua
+local command = exports["omnicore"]:GetCommand() -- "omnicore"
+```
+
+The chat command that opens the menu, as set in Settings.
+
+## Coordinates
+
+### Get Coords
+
+```lua
+local coords, text = exports["omnicore"]:GetCoords()
+print(text) -- vector4(215.12,-791.32,30.83,160.0)
+```
+
+Your position and heading, rounded to two decimals, as a `vector4` and as the text the Locations editor fills in.
+
+## Data
+
+| Export | Returns |
+| --- | --- |
+| `GetItems()` | `{ [name] = { label, ... } }` |
+| `GetWeapons()` | `{ [name] = { label, ... } }` |
+| `GetVehicles()` | `{ [model] = { name, model, ... } }` |
+| `GetJobs()` | `{ [name] = { label, grades, ... } }` |
+| `GetLocations()` | `{ { Name, Coords }, ... }`. Index 1 is the top of the list. |
+| `GetSettings()` | `{ commands = { menu = { name, keybind, permissions } }, ui = { language, theme } }` |
+| `Refresh()` | Drops the cached data so the next call asks the server again. |
+
+The first call asks the server and caches the result. Jobs, locations and settings stay up to date on their own.
+
+## Actions
+
+These run the same server checks as the menu buttons and return `ok, message`. `message` is the text the menu shows. `target` is a server id and defaults to you.
+
+| Export | Arguments |
+| --- | --- |
+| `GiveItem` | `(name, amount?, target?)` |
+| `GiveWeapon` | `(name, amount?, target?)` |
+| `SpawnVehicle` | `(model, target?)` |
+| `SetJob` | `(name, grade?, target?)` |
+| `Teleport` | `(location, target?)`. A saved location number or name. |
+
+```lua
+local ok, msg = exports["omnicore"]:SpawnVehicle("comet")
+if not ok then print(msg) end
+
+exports["omnicore"]:Teleport("Legion Square")
+exports["omnicore"]:GiveItem("water", 5, 12) -- 5 water to player 12
+```
+
+<Warning>
+  Players that [`IsAdmin`](/fivem/omnicore/server-exports#is-admin) doesn't accept get `false, "Access Denied"`. To give things to regular players, do it on the server with the [server exports](/fivem/omnicore/server-exports).
+</Warning>

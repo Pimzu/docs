@@ -1,0 +1,53 @@
+---
+title: "🧭 Using the Menu"
+description: "A tour of every tab in the OmniCore menu, and its settings."
+---
+
+Open the menu with `/omnicore`, or the command and key you set in **Settings**. The menu is a tall panel on the left of the screen. Switch pages with the tab bar at the bottom: **Items**, **Weapons**, **Vehicles**, **Jobs**, **Locations** and **Settings**.
+
+## Working with lists
+
+Every list page works the same way.
+
+- **Search.** Type in the search bar at the top to filter the list. The count under the page title shows how many entries there are.
+- **Player.** Each row has a **Player** field. It starts with your own server id. Change it to act on another player.
+- **Copy.** Click a row to copy its name (for example the item name `water`), ready to paste into a script.
+- **Focus.** Press the middle mouse button to give mouse control back to the game while the menu stays open.
+
+## 📦 Items and 🔫 Weapons
+
+Set the **Amount** and **Player**, then press **Give**. Items go through your inventory when the bridge finds one, and through your framework otherwise. Weapons are given to the player's ped right away.
+
+## 🚗 Vehicles
+
+Set the **Player** and press **Spawn**. The vehicle spawns at the player, they're put in the driver seat and they get the keys. If they're already in a vehicle, that vehicle is removed first.
+
+## 💼 Jobs
+
+Set the **Grade** and **Player**, then press **Set**.
+
+## 📍 Locations
+
+A saved list of teleport points.
+
+- **Teleport.** Set the **Player** and press **Teleport**.
+- **New.** The **New** button sits to the right of the search bar. Give the location a name, then fill in **Coords** yourself or press the button next to it to use your current position and heading.
+- **Edit and delete.** Use the pencil and the red trash icon on each row. Deleting asks you to confirm.
+- **Copy.** Click a location to copy its `vector4(...)`.
+
+New locations are added to the top of the list. See [Locations](/fivem/omnicore/locations) to add them from a file.
+
+## ⚙️ Settings
+
+| Section | What it does |
+| --- | --- |
+| **General** | Language (English, Español, Français, Deutsch, Português) and light or dark theme. |
+| **Command** | The chat command that opens the menu, and an optional keybind. Click the key box, then press the key. |
+| **Permissions** | Who can open the menu. Add framework permissions or groups (for example `admin`). A player only needs one of them. |
+| **About** | Your version, and whether an update is available. |
+
+Press **Save changes** to save. Changes reach every player right away. Players who lose access have the menu closed for them.
+
+<Note>
+  The menu checks permissions on the client so players without access never see it. The server checks again on every action, using the `omnicore.admin` ACE, the `command` ACE, the bridge override, or the permissions you list here (plus `admin` and `god`).
+</Note>

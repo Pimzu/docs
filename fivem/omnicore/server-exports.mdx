@@ -1,0 +1,72 @@
+---
+title: "Server Exports"
+description: "Check admins, give items and weapons, spawn vehicles, set jobs and teleport players from the server."
+---
+
+Use these exports from a **server-side** Lua file. Server exports are trusted, so they skip the admin check. Check [`IsAdmin`](#is-admin) yourself when a player triggers them.
+
+Action exports return `ok, message`. `message` is the same text the menu shows, for example `"Added 5 Water To Player: 3"`.
+
+## Admin
+
+### Is Admin
+
+```lua
+local allowed = exports["omnicore"]:IsAdmin(source)
+```
+
+`true` if the player has the `omnicore.admin` ACE, the `command` ACE, the bridge override, or one of the menu permissions from [Settings](/fivem/omnicore/menu#settings) (plus `admin` and `god`). The server uses this same check for every menu action.
+
+## Actions
+
+### Give Item
+
+```lua
+local ok, msg = exports["omnicore"]:GiveItem(source, "water", 5)
+```
+
+`amount` defaults to 1. Uses your inventory when the bridge finds one, and your framework otherwise.
+
+### Give Weapon
+
+```lua
+exports["omnicore"]:GiveWeapon(source, "WEAPON_PISTOL")
+```
+
+Gives the weapon to the player's ped right away and adds it to the inventory if they don't have it yet.
+
+### Spawn Vehicle
+
+```lua
+exports["omnicore"]:SpawnVehicle(source, "comet")
+```
+
+Spawns the vehicle on the player's client, puts them in the driver seat and gives keys. The vehicle they were sitting in is removed first, unless it's the same model.
+
+### Set Job
+
+```lua
+exports["omnicore"]:SetJob(source, "police", 2)
+```
+
+`grade` defaults to 0.
+
+### Teleport
+
+```lua
+exports["omnicore"]:Teleport(source, "Mission Row PD")                         -- saved location by name
+exports["omnicore"]:Teleport(source, 3)                                        -- saved location by number
+exports["omnicore"]:Teleport(source, vector4(215.12, -791.32, 30.83, 160.0))  -- any coordinates
+```
+
+### Errors
+
+Failed actions return `false` and one of the menu's messages: `"Invalid Player ID"`, `"Invalid Amount"`, `"Invalid Grade"`, `"Item Doesn't Exist"`, `"Weapon Doesn't Exist"`, `"Vehicle Doesn't Exist"`, `"Job Doesn't Exist"` or `"Player: 7 Doesn't Exist"`.
+
+```lua
+RegisterCommand("starterpack", function(source)
+    if not exports["omnicore"]:IsAdmin(source) then return end
+    local ok, msg = exports["omnicore"]:GiveItem(source, "phone", 1)
+    if not ok then print(msg) end
+end)
+```

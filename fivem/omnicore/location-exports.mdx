@@ -1,0 +1,52 @@
+---
+title: "Location Exports"
+description: "Read, add, edit and delete saved teleport locations from the server."
+---
+
+Use these exports from a **server-side** Lua file. Changes are saved and sent to every open menu right away.
+
+A location is `{ Name = "Legion Square", Coords = "vector4(191.66, -942.54, 30.41, 319.38)" }`. Locations from `server/locations.lua` also have `Type = "Custom"`.
+
+<Note>
+  Locations are numbered from the top of the list, starting at 1. New locations go to the top, so numbers shift when you add or delete one. Use names when you need a stable reference.
+</Note>
+
+### Get Locations
+
+```lua
+local locations = exports["omnicore"]:GetLocations()
+for key, location in ipairs(locations) do print(key, location.Name) end
+```
+
+### Get Location
+
+```lua
+local location, key = exports["omnicore"]:GetLocation("Legion Square") -- or a number
+```
+
+Name matches ignore case. Returns `nil` if there's no match.
+
+### Add Location
+
+```lua
+local ok, key = exports["omnicore"]:AddLocation("Bank Vault", vector4(255.2, 225.7, 101.9, 160.0))
+```
+
+Adds the location at the top of the list. `Coords` can be a `vector3`, a `vector4`, a table or a string. Returns `true, key` or `false, error`.
+
+### Update Location
+
+```lua
+exports["omnicore"]:UpdateLocation("Bank Vault", { Name = "Pacific Vault" })
+exports["omnicore"]:UpdateLocation("Pacific Vault", { Coords = vector3(255.0, 226.0, 101.9) })
+```
+
+Changes only the fields you pass. Returns `true, key` or `false, error`.
+
+### Delete Location
+
+```lua
+exports["omnicore"]:DeleteLocation("Pacific Vault")
+```
+
+Returns `true`, or `false, error` if there's no match.

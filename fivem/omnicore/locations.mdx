@@ -1,64 +1,48 @@
 ---
 title: "📍 Locations"
-description: "Add Custom Locations "
+description: "Add teleport locations in game, from a file, or from code."
 ---
 
-You Can add locations even if you aren't in game
+There are three ways to add a location.
 
-## 📁 Step 1: Navigate To Omnicore Resource
+## In game
 
-Go To omnicore folder:
+Open the **Locations** tab and press **New**. Name the location, then press the button next to **Coords** to use where you're standing. Press **Save**. See [Using the menu](/fivem/omnicore/menu#locations).
 
-> /omnicore
+## From a file
 
-Inside, you should see:
+Use this to ship default locations with your server. You don't need to be in game.
 
-<Frame>
-  <img
-    src="/images/om-1.png"
-    alt="Pb"
-    lightAlt="Pb"
-    darkAlt="Pb"
-    className="hidden dark:block"
-  />
+<Steps>
+  <Step title="Open the locations file">
+    ```text
+    resources/[Pimzu]/omnicore/server/locations.lua
+    ```
+  </Step>
+  <Step title="Add your locations">
+    ```lua server/locations.lua
+    locations = {
+        { Name = "Custom Added", Coords = vector3(2089.4, 6253.14, 1746.84) },
+        { Name = "Cult Hideout", Coords = vector4(-1085.1, 4915.96, 214.68, 90.0) },
+    }
+    ```
 
-  <img
-    src="/images/om.png"
-    alt="Pb"
-    lightAlt="Pb"
-    darkAlt="Pb"
-    className="dark:hidden"
-  />
-</Frame>
+    `Coords` can be a `vector3` or a `vector4`. The fourth value is the heading.
+  </Step>
+  <Step title="Restart OmniCore">
+    ```text
+    refresh
+    ensure omnicore
+    ```
+  </Step>
+</Steps>
 
-## 📁 Step 2: Navigate To Server Folder
+Locations from this file appear in the menu after the ones you saved in game.
 
-> /pimzu-bridge/server
+## From code
 
-Inside, you should see:
+Use the server exports [`AddLocation`, `UpdateLocation` and `DeleteLocation`](/fivem/omnicore/location-exports).
 
-<Frame>
-  <img
-    src="/images/in.png"
-    alt="Pb"
-    lightAlt="Pb"
-    darkAlt="Pb"
-  />
-</Frame>
-
-## **⚙️** Step 3: Open Locations
-
-> /pimzu-bridge/server/locations.lua
-
-## 🗝️ Step 3: Add Custom Locations
-
-```lua config.lua
-locations = {
-    {Name = 'Custom Added', Coords = vector3(2089.4, 6253.14, 1746.84)},
-	{Name = 'Cult Hideout', Coords = vector3(-1085.1, 4915.96, 214.68)},
-}
+```lua
+exports["omnicore"]:AddLocation("Bank Vault", vector4(255.2, 225.7, 101.9, 160.0))
 ```
-
-## 🔄 Step 4: Restart Omnicore
-
-> /ensure omnicore

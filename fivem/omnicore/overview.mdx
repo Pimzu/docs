@@ -1,0 +1,64 @@
+---
+title: "🫟 Overview"
+description: "An in-game admin menu for items, weapons, vehicles, jobs and teleport locations."
+---
+
+## Welcome to OmniCore
+
+OmniCore is an admin menu for FiveM. Staff can give items and weapons, spawn vehicles, set jobs and teleport players from one panel, without typing commands. Everything comes straight from your framework, so new items, vehicles and jobs show up on their own.
+
+When you want code, OmniCore has client and server exports, and it ships with a `SKILL.md` so Claude can help you write scripts for it.
+
+<CardGroup cols={2}>
+  <Card title="Items and Weapons" icon="box">
+    Browse every framework item and weapon, then give any amount to yourself or any player.
+  </Card>
+
+  <Card title="Vehicles" icon="car">
+    Spawn any vehicle for a player. They're put in the driver seat and get the keys.
+  </Card>
+
+  <Card title="Jobs" icon="briefcase">
+    Set any job and grade on any player.
+  </Card>
+
+  <Card title="Locations" icon="location-dot">
+    A saved list of teleport points. Add your current position, edit, delete and teleport anyone there.
+  </Card>
+</CardGroup>
+
+## Requirements
+
+OmniCore needs `pimzu-bridge`, and the bridge must start first. OmniCore reads items, weapons, vehicles and jobs through the bridge, and gives items through your inventory when the bridge finds one.
+
+```cfg server.cfg
+ensure pimzu-bridge
+ensure omnicore
+
+# Who may use the menu's actions
+add_ace group.admin omnicore.admin allow
+```
+
+<Note>
+  Opening the menu doesn't grant any rights on its own. Every give, spawn, job change, teleport and settings change is checked on the server. See [Is Admin](/fivem/omnicore/server-exports#is-admin).
+</Note>
+
+## Where to next
+
+<CardGroup cols={2}>
+  <Card title="Using the menu" icon="table-cells" href="/fivem/omnicore/menu">
+    A tour of every tab, plus settings.
+  </Card>
+
+  <Card title="Locations" icon="location-dot" href="/fivem/omnicore/locations">
+    Add teleport points in game or from a file.
+  </Card>
+
+  <Card title="Client exports" icon="code" href="/fivem/omnicore/client-exports">
+    Open the menu, read coordinates and run actions from the client.
+  </Card>
+
+  <Card title="Write code with Claude" icon="sparkles" href="/fivem/omnicore/claude">
+    Use the bundled SKILL.md to get working OmniCore code.
+  </Card>
+</CardGroup>
