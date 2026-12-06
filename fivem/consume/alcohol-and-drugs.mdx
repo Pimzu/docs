@@ -8,17 +8,50 @@ Alcohol and drug items don't just play an effect once. They raise a **level** th
 
 ## Alcohol
 
-Each drink adds a random amount between its **Level gain** minimum and maximum. The level goes from 0 to 150, and the effects grow with it:
+Each drink adds a random amount between its **Level gain** minimum and maximum. The level goes from 0 to 150.
 
-| Level | What the player feels |
+Being drunk is one smooth, continuous effect, not a set of steps. After a drink the effects **kick in gradually over about 30 seconds**, and as the level drops they **ease off over about 45 seconds**, so there are no sudden jumps.
+
+| Level (about) | What the player feels |
 | --- | --- |
-| 1 to 25 | Nothing visible yet. Driving starts to get a little loose. |
-| Above 25 | Blurred vision and a swaying camera that get stronger as the level rises. |
-| 50 and up | Stumbling while walking. |
-| 75 and up | Falling over now and then. |
+| Below 8 | Nothing visible yet. |
+| 8 and up | A soft haze that slowly "breathes" in and out, plus a light camera sway. Both grow steadily with the level. |
+| 36 and up | Slightly drunk walk, with motion blur. |
+| 59 and up | Moderately drunk walk. |
+| 74 and up | Now and then a trip and fall while walking. |
+| 82 and up | Very drunk walk. |
+| 100 | Haze and sway at full strength. |
 | Above 100 | Overdose, when **Allow overdose** is on in Settings. The player collapses and the screen fades out. Sometimes it's fatal. |
+| Above 105 | Short blackout blinks. |
+
+The drunk haze has its own screen layer, so it stacks cleanly with item and drug screen effects instead of replacing them. The effects clear when the player dies or sobers up.
 
 The level drops by **Level per tick** every **Time per tick** seconds (by default 2 every 30 seconds). Both are in **Settings > Alcohol**.
+
+### Tuning the drunk effects
+
+Every number above can be changed in `DrunkConfig` at the top of `client/build/drunk.lua`:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `startLevel` | `8` | Level where effects start to show. |
+| `fullLevel` | `100` | Level where effects reach full strength. |
+| `riseSeconds` | `30` | How long a drink takes to fully kick in. |
+| `fallSeconds` | `45` | How long effects take to ease off. |
+| `haze` | `'spectator5'` | Timecycle used for the haze. |
+| `hazeMax` | `0.85` | Haze strength at full intoxication. |
+| `blurPulse` | `0.18` | How much the haze breathes in and out. |
+| `shakeMin` / `shakeMax` | `0.15` / `1.6` | Camera sway at the first visible level and at full strength. |
+| `walkStyles` | `0.30`, `0.55`, `0.80` | Intoxication (0 to 1) where each drunk walk starts. |
+| `tripFrom` | `0.72` | Intoxication where trips can start. |
+| `tripChance` | `0.035` | Chance per second of a trip at full intoxication. |
+| `blackoutLevel` | `105` | Level where blackout blinks start. |
+
+Other scripts can read the current smoothed intoxication (0 to 1) on the client from the global `ConsumeIntoxication`, or through the `GetImpairment` [client export](/fivem/consume/client-exports).
+
+### Screen effects
+
+All item and drug screen effects fade in and out on a smooth curve (about 10 seconds in, 8 seconds out) instead of snapping on and off.
 
 ## Drugs
 
@@ -31,7 +64,7 @@ Each drug type has its own level from 0 to 100, and the levels add up. A drug it
 
 ## Driving
 
-Both levels make vehicles harder to control: grip drops and steering drifts. The effect grows with the level, and drugs count slightly more than alcohol.
+Both levels make vehicles harder to control: grip drops and steering drifts. The effect grows with the level, and drugs count slightly more than alcohol. Alcohol uses the same smooth build-up as the drunk effects, so handling gets worse gradually after a drink instead of all at once.
 
 ## Custom handling
 
