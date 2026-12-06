@@ -1,0 +1,54 @@
+---
+title: "🍷 Alcohol and Drugs"
+description: "How alcohol and drug levels build up, wear off, cause effects and can lead to overdose."
+keywords: ["alcohol", "drunk", "drugs", "overdose", "levels", "consume"]
+---
+
+Alcohol and drug items don't just play an effect once. They raise a **level** that is saved for each character, keeps going after a relog and wears off over time.
+
+## Alcohol
+
+Each drink adds a random amount between its **Level gain** minimum and maximum. The level goes from 0 to 150, and the effects grow with it:
+
+| Level | What the player feels |
+| --- | --- |
+| 1 to 25 | Nothing visible yet. Driving starts to get a little loose. |
+| Above 25 | Blurred vision and a swaying camera that get stronger as the level rises. |
+| 50 and up | Stumbling while walking. |
+| 75 and up | Falling over now and then. |
+| Above 100 | Overdose, when **Allow overdose** is on in Settings. The player collapses and the screen fades out. Sometimes it's fatal. |
+
+The level drops by **Level per tick** every **Time per tick** seconds (by default 2 every 30 seconds). Both are in **Settings > Alcohol**.
+
+## Drugs
+
+Each drug type has its own level from 0 to 100, and the levels add up. A drug item plays the effects you picked in its editor while that drug is in the player's system.
+
+- **System time** (Settings > Drugs) is how many minutes a drug's effects last, 30 by default.
+- Levels wear off by 1 every minute.
+- At a total of 80 the player is poisoned.
+- At 95, with **Allow overdose** on, the player overdoses.
+
+## Driving
+
+Both levels make vehicles harder to control: grip drops and steering drifts. The effect grows with the level, and drugs count slightly more than alcohol.
+
+## Custom handling
+
+Turn on **Custom handling** in Settings > Alcohol or Drugs to replace the built-in system with your own. Consume then skips levels and effects for that type and fires an event with the item instead. Write your code in `client/alcohol.lua` or `client/drug.lua`:
+
+```lua client/alcohol.lua
+RegisterNetEvent("client:consume:alcohol", function(data)
+    -- data.Consume is the item's setup, data.Item is the inventory item
+    exports.my_drunk:AddBAC(10)
+end)
+```
+
+## From code
+
+Read and change levels with the [level exports](/fivem/consume/level-exports), for example to build a breathalyser or let medics sober players up.
+
+```lua
+local level = exports["consume"]:GetAlcoholLevel(target)
+exports["consume"]:ResetLevels(target)
+```
