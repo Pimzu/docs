@@ -1,0 +1,99 @@
+---
+title: "Client Exports"
+description: "Open the menu, read the local player's alcohol and drug levels, and start or stop effects from the client."
+keywords: ["consume", "client exports", "GetImpairment", "StartEffects"]
+---
+
+Use these exports from a **client-side** Lua file. They always act on the local player.
+
+## Menu
+
+### Open Menu
+
+```lua
+local opened = exports["consume"]:OpenMenu()
+```
+
+Opens the menu with the normal permission check. Players without access see "Access Denied" and it returns `false`.
+
+### Close Menu
+
+```lua
+exports["consume"]:CloseMenu()
+```
+
+Returns `false` if the menu wasn't open. It doesn't close while someone is placing a prop with the gizmo.
+
+### Other menu exports
+
+| Export | Returns |
+| --- | --- |
+| `IsMenuOpen()` | `boolean` |
+| `GetCommand()` | The chat command that opens the menu, `consume` by default. |
+| `GetSettings()` | The menu settings, same as the [server export](/fivem/consume/server-exports#settings-and-version). |
+| `IsBusy()` | `true` while the player is in the middle of using a consumable. |
+
+## Levels
+
+### Get Impairment
+
+```lua
+if exports["consume"]:GetImpairment() > 0.5 then
+    return lib.notify({ description = "You're too drunk for this", type = "error" })
+end
+```
+
+A number from `0.0` (sober) to `1.0` (fully impaired), the same value Consume uses for impaired driving. It combines alcohol and drugs, and counts a type as `0` when it uses custom handling.
+
+### Reading levels
+
+| Export | Returns |
+| --- | --- |
+| `GetAlcohol()` | `1`-`150`, or `false` when sober. |
+| `GetAlcoholLevel()` | `0`-`150`. |
+| `GetDrugs()` | `{ [drug] = true }` for every drug in the system, or `false`. |
+| `GetDrugLevel()` | Total of all drugs, `0`-`100`. |
+| `GetDrugLevels()` | `{ [drug] = level }`. |
+| `IsDrunk()` / `IsHigh()` | `boolean` |
+
+### Changing levels
+
+These ask the server to change the local player's own levels and return `true` once sent.
+
+```lua
+exports["consume"]:AddAlcohol(10)            -- a negative number sobers up
+exports["consume"]:SetAlcohol(0)
+exports["consume"]:AddDrugs(15, "meth")      -- amount, drug type, optional effects
+exports["consume"]:SetDrugs({ meth = 20, weed = 5 })
+```
+
+`SetAlcoholLevel`, `AddAlcoholLevel`, `SetDrugLevel`, `AddDrugLevel` and `AddDrug` are also available with the same arguments.
+
+## Effects
+
+Visual effects: `Pink`, `Green`, `Ripple`, `Yellow`, `Blur`, `Red`, `Cloudy`, `Blue` and `Clear`. Physical effects: `Shake`, `Fall`, `Stumble`, `Passout`, `Stamina` and `God`. `GetEffects()` returns both lists.
+
+### Start Effects
+
+```lua
+exports["consume"]:StartEffects({ time = 2, selected = { Pink = true, Stumble = true } })
+```
+
+The same effect table items use. `time` is in **minutes**. One screen effect plays at a time; physical effects stack.
+
+### Start Affect
+
+```lua
+exports["consume"]:StartAffect("Shake", 30)
+exports["consume"]:StartAffect({ Blur = 20, Stumble = 20 })
+```
+
+Starts one effect, or a table of them. Here the time is in **seconds**.
+
+### Stopping effects
+
+| Export | What it does |
+| --- | --- |
+| `StopAffect(name)` | Stops one effect, or a table of names. |
+| `ClearEffects(effects?)` | Stops the effects you name, or every effect when you pass nothing. |
+| `StopAllAffects()` | Stops everything and also resets the player's alcohol and drug levels. |

@@ -1,0 +1,67 @@
+---
+title: "Emote, Prop and Effect Exports"
+description: "Manage consume emotes and hand props, and play effects on players from the server."
+keywords:
+  - "consume"
+  - "AddEmote"
+  - "AddProp"
+  - "StartEffects"
+  - "effects"
+sidebarTitle: "Emote, Prop and Effect Exports"
+---
+
+Server-side exports for the **Emotes** and **Props** tabs, and for playing effects on a player.
+
+## Emotes
+
+An emote is `{ dict, anim, time, progress? }`. `time` is in seconds and `progress` is the progress bar label.
+
+| Export | Notes |
+| --- | --- |
+| `GetEmotes()` | `{ [name] = emote }` |
+| `GetEmote(name)` | The emote and its exact key, or `nil`. |
+| `AddEmote(name, emote)` | Adds or replaces an emote. |
+| `RemoveEmote(name)` | Returns `false` for the seven default emotes, which are locked. |
+
+```lua
+exports["consume"]:AddEmote("Toast", { dict = "amb@world_human_drinking@beer@male@idle_a", anim = "idle_a", time = 4, progress = "Toasting" })
+```
+
+## Props
+
+A prop is `{ model, hand = "Left" or "Right", off = { x, y, z }, rot = { x, y, z } }`.
+
+| Export | Notes |
+| --- | --- |
+| `GetProps()` | `{ [name] = prop }` |
+| `GetProp(name)` | The prop and its exact key, or `nil`. |
+| `AddProp(name, prop)` | Adds or replaces a prop. |
+| `RemoveProp(name)` | |
+
+```lua
+exports["consume"]:AddProp("Energy Can", {
+    model = "prop_energy_drink", hand = "Right",
+    off = { x = 0.12, y = 0.0, z = 0.03 }, rot = { x = -95.0, y = 0.0, z = 0.0 },
+})
+```
+
+<Tip>
+  It's easier to add the prop with a rough offset and then fine-tune it in game with the menu's **Place** gizmo.
+</Tip>
+
+## Effects
+
+Visual effects: `Pink`, `Green`, `Ripple`, `Yellow`, `Blur`, `Red`, `Cloudy`, `Blue` and `Clear`. Physical effects: `Shake`, `Fall`, `Stumble`, `Passout`, `Stamina` and `God`. `GetEffects()` returns both lists.
+
+| Export | Notes |
+| --- | --- |
+| `StartEffects(source, { time, selected })` | The same effect table items use. `time` is in **minutes**. |
+| `StartAffect(source, name, seconds)` | One effect, or a table of them. Time is in **seconds**. |
+| `StopAffect(source, name)` | Stops one effect or a table of names. |
+| `ClearEffects(source, effects?)` | Stops the effects you name, or all of them. |
+| `StopAllAffects(source)` | Stops everything and resets the player's alcohol and drug levels. |
+
+```lua
+-- a spiked drink
+exports["consume"]:StartEffects(source, { time = 1, selected = { Pink = true, Stumble = true } })
+```

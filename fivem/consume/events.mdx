@@ -1,0 +1,48 @@
+---
+title: "📡 Events"
+description: "Events Consume fires when items are used, data changes, settings are saved, players overdose and the menu opens or closes."
+keywords: ["consume", "events", "server:consume:used", "overdose"]
+---
+
+Listen to these with `AddEventHandler`. They are local events: they fire on the side shown and aren't sent over the network.
+
+## Server events
+
+| Event | Arguments | When |
+| --- | --- | --- |
+| `server:consume:used` | `source, item` | A player finished using a consumable. `item` is the inventory item (`name`, `metadata`, `slot`). |
+| `consume:server:dataChanged` | `page, action, name, source` | Items, emotes or props changed. `page` is `"items"`, `"emotes"` or `"props"`. `action` is `"save"`, `"delete"` or `"export"`. `source` is `0` for exports. |
+| `consume:server:settingsSaved` | `settings, source` | Someone pressed Save in Settings. |
+| `consume:server:overdose` | `source, kind, fatal` | A player overdosed. `kind` is `"alcohol"` or `"drug"`. |
+
+```lua
+-- log every consumable that gets used
+AddEventHandler("server:consume:used", function(src, item)
+    print(("[consume] %s used %s"):format(GetPlayerName(src), item.name))
+end)
+
+-- tell EMS about overdoses
+AddEventHandler("consume:server:overdose", function(src, kind, fatal)
+    TriggerEvent("ems:server:alert", src, ("%s overdose"):format(kind))
+end)
+```
+
+## Client events
+
+| Event | Arguments | When |
+| --- | --- | --- |
+| `client:consume:item:used` | `data` | The local player finished using a consumable. `data.Consume` is the item's setup and `data.Item` the inventory item. |
+| `client:consume:alcohol` | `data` | An alcohol item was used while **Alcohol > Custom handling** is on. |
+| `client:consume:drug` | `data` | A drug item was used while **Drugs > Custom handling** is on. |
+| `consume:client:menuOpened` | none | The menu opened. |
+| `consume:client:menuClosed` | none | The menu closed. |
+
+```lua
+-- hide your HUD while the menu is open
+AddEventHandler("consume:client:menuOpened", function() exports.myhud:Hide() end)
+AddEventHandler("consume:client:menuClosed", function() exports.myhud:Show() end)
+```
+
+<Note>
+  For custom handling, put your code in `client/alcohol.lua` or `client/drug.lua`. Those files aren't escrowed. See [Custom handling](/fivem/consume/alcohol-and-drugs#custom-handling).
+</Note>
